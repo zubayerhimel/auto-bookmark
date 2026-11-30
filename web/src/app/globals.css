@@ -19,6 +19,8 @@
   --highlight: #f5d547;
   --highlight-foreground: oklch(0 0 0);
   --mark: color-mix(in srgb, var(--highlight) 85%, transparent);
+  /* A second highlighter for dates the search understood, so it reads apart from the topic. */
+  --mark-date: color-mix(in srgb, var(--action) 20%, transparent);
   --danger: var(--destructive);
   color-scheme: light;
 
@@ -86,6 +88,7 @@
   --action-press: oklch(0.8 0.11 258);
   --action-foreground: oklch(0 0 0);
   --mark: color-mix(in srgb, var(--highlight) 30%, transparent);
+  --mark-date: color-mix(in srgb, var(--action) 32%, transparent);
   color-scheme: dark;
 
   --card: oklch(0.1400 0 0);
@@ -341,6 +344,219 @@
     from {
       opacity: 0;
     }
+  }
+}
+
+/* Landing hero: the promise gets a highlighter stroke, like a search hit. */
+.hero-mark {
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 88% / 100% 0.3em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Landing search demo. Phases are set on the figure: data-parsed, then data-results. */
+.search-field {
+  box-shadow: 0 0 0 1px var(--rule);
+  transition: box-shadow 200ms ease;
+}
+.search-field[data-focused] {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--action) 55%, var(--rule)),
+    0 0 0 5px color-mix(in srgb, var(--action) 12%, transparent);
+}
+.search-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-right: -2px;
+  vertical-align: -0.17em;
+  border-radius: 1px;
+  background: var(--action);
+}
+.search-caret[data-blink] {
+  animation: caret-blink 1.05s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.search-enter,
+.search-replay {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--ink-soft);
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms var(--ease-out),
+    filter 150ms ease-out,
+    box-shadow 100ms ease-out,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.search-enter {
+  border-radius: 0.6rem;
+  background: var(--card);
+  font: inherit;
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 2px 0 0 var(--rule);
+}
+.search-enter[data-pressed] {
+  color: var(--ink);
+  transform: translateY(2px);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 0 0 0 var(--rule);
+  transition-duration: 80ms;
+}
+.search-replay {
+  border-radius: 999px;
+}
+.search-replay:active {
+  transform: scale(0.94);
+}
+@media (hover: hover) and (pointer: fine) {
+  .search-replay:hover {
+    background: var(--muted);
+    color: var(--ink);
+  }
+}
+.search-enter[data-hidden],
+.search-replay[data-hidden] {
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.9);
+  filter: blur(2px);
+}
+
+.query-mark {
+  --c: var(--mark);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.query-mark[data-tag="saved"] {
+  --c: var(--mark-date);
+}
+.search-demo[data-parsed] .query-mark {
+  background: linear-gradient(var(--c), var(--c)) no-repeat 0 100% / 100% 62%;
+}
+
+/* Hidden until their phase; exits are quick and undelayed, entries are staggered with --d. */
+.search-demo .demo-reveal,
+.search-demo .demo-result {
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out,
+    filter 150ms ease-out;
+}
+.search-demo:not([data-parsed]) .demo-reveal,
+.search-demo:not([data-results]) .demo-result {
+  opacity: 0;
+}
+.search-demo[data-parsed] .demo-reveal,
+.search-demo[data-results] .demo-result {
+  transition-duration: 420ms;
+  transition-timing-function: var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+
+/* Save timeline: each step's rule draws in, then its content follows. */
+.step-rule {
+  position: relative;
+}
+.step-rule::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--ink);
+  transform-origin: left;
+}
+.timeline-step {
+  --d: 0ms;
+}
+@media (width >= 48rem) {
+  .timeline-step {
+    --d: calc(var(--i) * 420ms);
+  }
+}
+.timeline-step[data-reveal="out"] .step-body {
+  opacity: 0;
+}
+.timeline-step[data-reveal="in"] .step-body {
+  transition: opacity 500ms var(--ease-out) calc(var(--d) + 250ms);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-mark {
+    animation: mark-sweep 900ms var(--ease-out) 600ms both;
+  }
+  @keyframes mark-sweep {
+    from {
+      background-size: 0% 0.3em;
+    }
+  }
+
+  /* Marks sweep left to right, like a highlighter pass. */
+  .query-mark,
+  .search-demo mark {
+    background: linear-gradient(var(--c, var(--mark)), var(--c, var(--mark))) no-repeat 0 100% / 0% 62%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-size 150ms ease-out;
+  }
+  .search-demo[data-parsed] .query-mark {
+    background-size: 100% 62%;
+    transition: background-size 550ms var(--ease-out) var(--d, 0ms);
+  }
+  .search-demo[data-results] mark {
+    background-size: 100% 62%;
+    transition: background-size 600ms var(--ease-out) calc(var(--d, 0ms) + 300ms);
+  }
+
+  .search-demo:not([data-parsed]) .demo-reveal {
+    transform: translateY(4px);
+    filter: blur(2px);
+  }
+  .search-demo:not([data-results]) .demo-result {
+    transform: translateY(8px);
+    filter: blur(3px);
+  }
+
+  .timeline-step[data-reveal="out"] .step-rule::before {
+    transform: scaleX(0);
+  }
+  .timeline-step[data-reveal="in"] .step-rule::before {
+    transition: transform 650ms var(--ease-in-out) var(--d);
+  }
+  .timeline-step[data-reveal="out"] .step-body {
+    transform: translateY(8px);
+  }
+  .timeline-step[data-reveal="in"] .step-body {
+    transition:
+      opacity 500ms var(--ease-out) calc(var(--d) + 250ms),
+      transform 500ms var(--ease-out) calc(var(--d) + 250ms);
+  }
+  .timeline-step[data-reveal="out"] .step-pop {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  .timeline-step[data-reveal="in"] .step-pop {
+    transition:
+      opacity 200ms ease-out calc(var(--d) + 700ms),
+      transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--d) + 700ms);
+  }
+  .timeline-step[data-reveal="out"] .step-fill {
+    transform: scaleY(0);
+  }
+  .step-fill {
+    transform-origin: top;
+  }
+  .timeline-step[data-reveal="in"] .step-fill {
+    transition: transform 500ms var(--ease-out) calc(var(--d) + 450ms);
   }
 }
 

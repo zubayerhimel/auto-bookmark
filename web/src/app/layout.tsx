@@ -16,7 +16,7 @@ const description =
   "Save pages, posts on X and YouTube videos in one click. AI summarizes and files them; find them again by describing them.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://auto-bookmark.vercel.app"),
+  metadataBase: new URL("https://auto-bookmark.zh0.dev"),
   title: { default: "Auto Bookmark", template: "%s · Auto Bookmark" },
   description,
   applicationName: "Auto Bookmark",

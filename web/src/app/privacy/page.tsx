@@ -13,7 +13,7 @@ export default function PrivacyPage() {
     <LegalPage title="Privacy Policy">
       <p>
         Auto Bookmark (&ldquo;Auto Bookmark&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is a bookmarking service made
-        up of the web app at <a href="https://auto-bookmark.vercel.app">auto-bookmark.vercel.app</a> and the Auto
+        up of the web app at <a href="https://auto-bookmark.zh0.dev">auto-bookmark.zh0.dev</a> and the Auto
         Bookmark browser extension. It is run by an individual developer based in Bangladesh. This policy explains
         what we collect, why, who else handles it, and how you can remove it. Questions go to <ContactEmail />.
       </p>
@@ -89,6 +89,40 @@ export default function PrivacyPage() {
         We use only what the service needs: Clerk&apos;s cookies to keep you signed in, a cookie that remembers
         whether the sidebar is open, and your browser&apos;s local storage to remember your light or dark theme. We
         don&apos;t use advertising, analytics or tracking cookies.
+      </p>
+
+      <h2>Google user data</h2>
+      <p>If you choose &ldquo;Continue with Google&rdquo;, Auto Bookmark uses Google only to sign you in.</p>
+      <ul>
+        <li>
+          <strong>What we access:</strong> your name, email address, profile picture and Google account ID, through
+          Google&apos;s standard sign-in permissions (openid, email and profile). We don&apos;t ask for access to
+          your Gmail, Drive, contacts, calendar or any other Google data.
+        </li>
+        <li>
+          <strong>How we use it:</strong> to create your account, sign you in, and show which account you&apos;re
+          using in the app and the browser extension.
+        </li>
+        <li>
+          <strong>Storage and protection:</strong> it&apos;s held by Clerk, our sign-in provider, and sent only over
+          encrypted connections.
+        </li>
+        <li>
+          <strong>Sharing:</strong> we don&apos;t sell it, use it for advertising, send it to AI providers, or use it
+          to train AI models. It&apos;s shared only with Clerk, to provide sign-in.
+        </li>
+        <li>
+          <strong>Deletion:</strong> email <ContactEmail /> to delete your account and this data. You can also remove
+          Auto Bookmark&apos;s access at any time in your{" "}
+          <a href="https://myaccount.google.com/connections">Google account settings</a>.
+        </li>
+      </ul>
+      <p>
+        Auto Bookmark&apos;s use and transfer of information received from Google APIs adheres to the{" "}
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">
+          Google API Services User Data Policy
+        </a>
+        , including the Limited Use requirements.
       </p>
 
       <h2>The browser extension</h2>

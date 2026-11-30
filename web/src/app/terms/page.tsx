@@ -13,7 +13,7 @@ export default function TermsPage() {
     <LegalPage title="Terms of Service">
       <p>
         These terms cover your use of Auto Bookmark: the web app at{" "}
-        <a href="https://auto-bookmark.vercel.app">auto-bookmark.vercel.app</a> and the Auto Bookmark browser
+        <a href="https://auto-bookmark.zh0.dev">auto-bookmark.zh0.dev</a> and the Auto Bookmark browser
         extension (together, the &ldquo;service&rdquo;). Auto Bookmark is run by an individual developer based in
         Bangladesh (&ldquo;we&rdquo;, &ldquo;us&rdquo;). By creating an account or using the service, you agree to
         these terms and to our <Link href="/privacy">Privacy Policy</Link>. If you don&apos;t agree, don&apos;t use

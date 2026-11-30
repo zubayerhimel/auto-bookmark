@@ -2,15 +2,15 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { shadcn } from "@clerk/ui/themes";
 import type { Metadata, Viewport } from "next";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Google_Sans, Google_Sans_Code } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const googleSans = Google_Sans({ variable: "--font-google-sans", subsets: ["latin"] });
+const googleSansCode = Google_Sans_Code({ variable: "--font-google-sans-code", subsets: ["latin"] });
 
 const description =
   "Save pages, posts on X and YouTube videos in one click. AI summarizes and files them; find them again by describing them.";
@@ -49,7 +49,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={cn("antialiased", geistSans.variable, geistMono.variable)} suppressHydrationWarning>
+    <html lang="en" className={cn("antialiased", googleSans.variable, googleSansCode.variable)} suppressHydrationWarning>
       <body className="min-h-dvh">
         <ThemeProvider>
           <ClerkProvider

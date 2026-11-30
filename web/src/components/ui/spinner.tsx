@@ -1,10 +1,8 @@
 import { cn } from "cn"
-import { Loader2Icon } from "lucide-react"
+import { Diamond } from "@/components/loading-ui/diamond"
 
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
-  return (
-    <Loader2Icon data-slot="spinner" role="status" aria-label="Loading" className={cn("size-4 animate-spin", className)} {...props} />
-  )
+  return <Diamond data-slot="spinner" className={cn("size-4", className)} {...props} />
 }
 
 export { Spinner }

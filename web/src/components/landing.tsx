@@ -254,7 +254,7 @@ export function Landing({ next }: { next: string }) {
         </div>
 
         <section className="pt-10 pb-16 sm:pt-14 lg:col-start-1 lg:row-start-2 lg:self-center lg:pt-0 lg:pb-24">
-          <h1 className="text-[clamp(2.6rem,7.4vw,4.6rem)] leading-[0.98] font-extrabold tracking-[-0.035em] text-balance">
+          <h1 className="text-[clamp(2.6rem,7.4vw,4.6rem)] leading-[0.98] font-bold tracking-[-0.035em] text-balance">
             Save anything once. Find it by describing it.
           </h1>
           <p className="mt-6 max-w-[36rem] text-base leading-relaxed text-ink-soft sm:text-lg">

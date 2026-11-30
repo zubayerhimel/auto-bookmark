@@ -220,6 +220,7 @@ To run the job by hand: `curl -H "Authorization: Bearer $CRON_SECRET" <app addre
 | `web/src/lib/search.ts` | Hybrid semantic + keyword search |
 | `web/src/lib/actions.ts` | Server actions used by the UI |
 | `web/src/app/api/*` | Routes used by the extension |
+| `web/src/app/privacy`, `web/src/app/terms`, `web/src/components/legal-page.tsx` | Privacy policy and terms of service. Update them when what's collected, stored or sent to AI providers changes |
 | `extension/popup.html`, `extension/popup.js` | Popup: save status and summary, undo, library search |
 | `extension/posts.js` | Content script: per-post save buttons on X, Instagram and Facebook |
 | `extension/background.js` | Saving and page capture, "already saved" badge, context menus, notifications |

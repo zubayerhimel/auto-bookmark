@@ -3,6 +3,7 @@ import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BookmarkIcon, CheckIcon, FileText, MessageSquareText, MonitorPlay, SearchIcon } from "lucide-react";
 import { Highlight } from "@/components/highlight";
+import { LegalLinks } from "@/components/legal-page";
 import { LogoMark } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Shortcut } from "@/components/shortcut";
@@ -283,7 +284,10 @@ export function Landing({ next }: { next: string }) {
             <LogoMark className="size-5" />
             Auto Bookmark
           </span>
-          <ThemeToggle />
+          <div className="flex items-center gap-4">
+            <LegalLinks />
+            <ThemeToggle />
+          </div>
         </div>
       </footer>
     </div>

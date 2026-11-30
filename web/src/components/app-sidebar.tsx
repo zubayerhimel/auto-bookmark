@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { BookOpenIcon, FileUpIcon, HashIcon, KeyRoundIcon, LibraryIcon, PuzzleIcon, SearchIcon, StarIcon, TagsIcon } from "lucide-react";
 import { UserButton } from "@clerk/nextjs";
 import { openCommandPalette, PaletteShortcut } from "@/components/command-palette";
+import { LegalLinks } from "@/components/legal-page";
 import { LogoMark } from "@/components/logo";
 import {
   Sidebar,
@@ -231,6 +232,7 @@ export function AppSidebar(props: Props) {
           </div>
           <ThemeToggle />
         </div>
+        <LegalLinks className="gap-3 px-2 text-xs text-ink-faint" />
       </SidebarFooter>
     </Sidebar>
   );

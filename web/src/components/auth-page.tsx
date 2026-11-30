@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LegalLinks } from "@/components/legal-page";
 import { LogoMark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -12,7 +13,8 @@ export function AuthPage({ children }: { children: React.ReactNode }) {
         </Link>
       </header>
       <div className="flex w-full flex-1 items-start justify-center py-8 sm:items-center sm:py-10 [&_.cl-rootBox]:max-w-full [&_.cl-cardBox]:max-w-full">{children}</div>
-      <footer className="flex items-center justify-end">
+      <footer className="flex items-center justify-between">
+        <LegalLinks />
         <ThemeToggle />
       </footer>
     </main>

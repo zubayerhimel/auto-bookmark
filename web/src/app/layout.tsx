@@ -53,6 +53,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh">
         <ThemeProvider>
           <ClerkProvider
+            signInUrl="/sign-in"
+            signUpUrl="/sign-up"
             signInFallbackRedirectUrl="/library"
             signUpFallbackRedirectUrl="/library"
             appearance={{ theme: shadcn, variables: { colorInput: "var(--card)" } }}

@@ -75,7 +75,9 @@ summarized; adding one processes everything that was waiting. Provider errors th
 | Groq | `openai/gpt-oss-120b` | none: search matches keywords only |
 | OpenRouter | `openai/gpt-5.4-mini` | `openai/text-embedding-3-small` |
 
-Users can pick another chat model. Each bookmark records which embedding model made its vector, and
+Users can pick another chat model in Settings, from a list of the models the provider offers their key
+(`web/src/lib/model-catalog.ts`), newest first. Prices and release dates come from OpenRouter's public
+model list, which also marks low-cost models and suggests the newest one. Each bookmark records which embedding model made its vector, and
 search only compares vectors from the user's current model. After switching provider, the library is
 re-embedded in the background; until then, older bookmarks are found by keywords. The daily job
 (`/api/cron`) also re-embeds anything left over, so changing a default embedding model in
@@ -215,6 +217,7 @@ To run the job by hand: `curl -H "Authorization: Bearer $CRON_SECRET" <app addre
 | `web/src/proxy.ts`, `web/src/lib/session.ts` | Clerk middleware; session and extension-token checks |
 | `web/src/lib/extract.ts` | URL normalization, safe fetching, page/X/YouTube extraction |
 | `web/src/lib/ai.ts` | Prompts and models: analyze, classify, plan search, embed; provider error messages |
+| `web/src/lib/model-catalog.ts`, `web/src/components/model-picker.tsx` | Model list and picker in Settings, with prices |
 | `web/src/lib/ai-settings.ts`, `web/src/lib/secret-box.ts` | Each user's AI key: encrypted storage and lookup |
 | `web/src/lib/pipeline.ts` | Background processing (claims each bookmark atomically; `drainPending` resumes waiting ones) and re-categorization |
 | `web/src/lib/import-parse.ts`, `web/src/lib/import.ts` | Import: parsing exports in the browser; adding the links server-side |

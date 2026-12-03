@@ -21,11 +21,14 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Spinner } from "@/components/ui/spinner";
 import { removeAiSettingsAction, saveAiSettingsAction, type ActionState } from "@/lib/actions";
 import { AI_PROVIDERS, PROVIDERS, type AiProvider } from "@/lib/ai-providers";
+import { ModelPicker } from "./model-picker";
 
 type Saved = { provider: AiProvider; keyHint: string; model: string | null } | null;
 
 export function AiKeyForm({ saved }: { saved: Saved }) {
   const [provider, setProvider] = useState<AiProvider>(saved?.provider ?? "openai");
+  // The key as typed, once the field loses focus, so the model list can show that key's models.
+  const [typedKey, setTypedKey] = useState("");
   const [state, action, pending] = useActionState<ActionState, FormData>(saveAiSettingsAction, null);
   const keyRef = useRef<HTMLInputElement>(null);
   const info = PROVIDERS[provider];
@@ -78,6 +81,7 @@ export function AiKeyForm({ saved }: { saved: Saved }) {
             required={!keepsKey}
             placeholder={keepsKey ? `Saved key ending in ${saved.keyHint}. Leave blank to keep it.` : info.keyPlaceholder}
             aria-invalid={state?.error ? true : undefined}
+            onBlur={(e) => setTypedKey(e.currentTarget.value.trim())}
             className="bg-card font-mono"
           />
           <FieldDescription>
@@ -89,20 +93,14 @@ export function AiKeyForm({ saved }: { saved: Saved }) {
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="ai-model">Model (optional)</FieldLabel>
-          <Input
+          <FieldLabel htmlFor="ai-model">Model</FieldLabel>
+          <ModelPicker
             key={provider}
-            id="ai-model"
-            name="model"
-            autoComplete="off"
-            spellCheck={false}
+            provider={provider}
+            apiKey={typedKey}
+            keepsKey={keepsKey}
             defaultValue={saved?.provider === provider ? (saved.model ?? "") : ""}
-            placeholder={info.defaultModel}
-            className="bg-card font-mono"
           />
-          <FieldDescription>
-            Leave blank for {info.defaultModel}, a fast, low-cost model that does this job well.
-          </FieldDescription>
         </Field>
 
         {state?.error ? <FieldError>{state.error}</FieldError> : null}

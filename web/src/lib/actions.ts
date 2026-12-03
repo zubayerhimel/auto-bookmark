@@ -14,6 +14,7 @@ import { findOrCreateCategory, pruneEmptyAiCategories, slugify, tidyName } from 
 import { importBookmarks, type ImportResult } from "./import";
 import { AI_UNAVAILABLE, userMessage } from "./errors";
 import { checkBookmarkLink } from "./link-check";
+import { listModels, type ModelList } from "./model-catalog";
 import {
   drainPending,
   processBookmarks,
@@ -465,6 +466,22 @@ export async function revokeExtensionTokenAction(id: string) {
 }
 
 // ---------- AI key ----------
+
+/**
+ * Chat models for the settings picker. Uses the key being typed, else the saved key when it's for
+ * the same provider, else OpenRouter's public list.
+ */
+export async function listModelsAction(provider: AiProvider, typedKey?: string): Promise<ModelList> {
+  const user = await requireUser();
+  if (!AI_PROVIDERS.includes(provider)) return { models: [], suggested: null };
+  let apiKey = typedKey?.trim() || null;
+  if (!apiKey) {
+    const saved = await getAiSettings(user.id);
+    const current = saved?.provider === provider ? await getAiConfig(user.id) : null;
+    if (current?.source === "user") apiKey = current.apiKey;
+  }
+  return listModels(provider, apiKey);
+}
 
 /**
  * Saves the user's AI provider, key and model after one test call proves they work. Leaving the

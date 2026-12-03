@@ -71,13 +71,17 @@ summarized; adding one processes everything that was waiting. Provider errors th
 | --- | --- | --- |
 | OpenAI | `gpt-5.4-mini` | `text-embedding-3-small` |
 | Anthropic | `claude-haiku-5-5` | none: search matches keywords only |
-| Google | `gemini-3.5-flash` | `gemini-embedding-001` (1536 dimensions) |
+| Google | `gemini-flash-latest` (Google's alias for its newest Flash) | `gemini-embedding-001` (1536 dimensions) |
 | Groq | `openai/gpt-oss-120b` | none: search matches keywords only |
 | OpenRouter | `openai/gpt-5.4-mini` | `openai/text-embedding-3-small` |
 
 Users can pick another chat model. Each bookmark records which embedding model made its vector, and
 search only compares vectors from the user's current model. After switching provider, the library is
-re-embedded in the background; until then, older bookmarks are found by keywords. Search's relevance
+re-embedded in the background; until then, older bookmarks are found by keywords. The daily job
+(`/api/cron`) also re-embeds anything left over, so changing a default embedding model in
+`web/src/lib/ai-providers.ts` or `AI_EMBEDDING_MODEL` catches every library up without a settings
+save. Keep embedding models pinned to a fixed name, not a "latest" alias: vectors are matched by
+model name, so an alias that silently moved would mix incomparable vectors. Search's relevance
 cutoffs (top of `web/src/lib/search.ts`) are tuned for `text-embedding-3-small`; other embedding
 models may need different values.
 
@@ -216,7 +220,7 @@ To run the job by hand: `curl -H "Authorization: Bearer $CRON_SECRET" <app addre
 | `web/src/lib/import-parse.ts`, `web/src/lib/import.ts` | Import: parsing exports in the browser; adding the links server-side |
 | `web/src/lib/share.ts`, `web/src/app/(app)/share/page.tsx` | Share target: saving links shared from a phone |
 | `web/src/lib/reader.ts`, `web/src/app/(app)/library/[id]/read/page.tsx` | Reader view of the saved copy |
-| `web/src/lib/link-check.ts`, `web/src/app/api/cron/route.ts` | Daily dead-link checks and processing sweep |
+| `web/src/lib/link-check.ts`, `web/src/app/api/cron/route.ts` | Daily dead-link checks, processing and re-embedding sweep |
 | `web/src/lib/search.ts` | Hybrid semantic + keyword search |
 | `web/src/lib/actions.ts` | Server actions used by the UI |
 | `web/src/app/api/*` | Routes used by the extension |

@@ -388,3 +388,26 @@ export async function reembedLibrary(userId: string, budgetMs: number) {
   }
   return done;
 }
+
+/**
+ * The cron sweep of `reembedLibrary` for every user, so a changed embedding model (in code or
+ * AI_EMBEDDING_MODEL) or a switch that ran out of time is caught up without a settings save.
+ */
+export async function reembedAll(budgetMs: number) {
+  const deadline = Date.now() + budgetMs;
+  const users = await db
+    .selectDistinct({ userId: schema.bookmark.userId })
+    .from(schema.bookmark)
+    .where(eq(schema.bookmark.status, "ready"));
+  let done = 0;
+  for (const { userId } of users) {
+    const left = deadline - Date.now();
+    if (left <= 0) break;
+    try {
+      done += await reembedLibrary(userId, left);
+    } catch (err) {
+      console.error(`[reembed] user ${userId}`, err);
+    }
+  }
+  return done;
+}

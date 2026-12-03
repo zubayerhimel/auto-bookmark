@@ -33,7 +33,8 @@ export const PROVIDERS: Record<AiProvider, ProviderInfo> = {
   google: {
     label: "Google (Gemini)",
     name: "Google",
-    defaultModel: "gemini-3.5-flash",
+    // Google's alias for its newest Flash model, so retirements don't need a code change.
+    defaultModel: "gemini-flash-latest",
     embeddingModel: "gemini-embedding-001",
     keyPlaceholder: "AIza…",
     keysUrl: "https://aistudio.google.com/apikey",

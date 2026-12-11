@@ -64,6 +64,13 @@
       "when": 1794753537521,
       "tag": "0008_byo_ai_key",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796985655635,
+      "tag": "0009_pg_trgm",
+      "breakpoints": true
     }
   ]
 }

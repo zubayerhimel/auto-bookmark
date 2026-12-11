@@ -51,7 +51,7 @@ function friendlyDate(d: Date) {
 }
 
 /** Calendar weeks start Monday; “N units ago” selects that one day, week, or month. */
-export function parseDateQuery(query: string, today: string): DateQuery | null {
+export function parseDateQuery(query: string, today: string, preserveSites = false): DateQuery | null {
   const now = date(today);
   const match = PHRASE.exec(query);
   if (!now || !match) return null;
@@ -134,15 +134,20 @@ export function parseDateQuery(query: string, today: string): DateQuery | null {
   }
 
   const words = `${query.slice(0, match.index)} ${query.slice(match.index + match[0].length)}`
-    .replace(/[?!,;:]/g, " ")
     .trim()
     .split(/\s+/)
+    .flatMap((word) => preserveSites && /^(?:site:|(?:https?:\/\/)?(?:[\w-]+\.)+[a-z]{2,}(?:[/:?#]|$))/i.test(word)
+      ? [word] : word.replace(/[?!,;:]/g, " ").split(/\s+/))
     .filter(Boolean);
   // Only trim filler at the edges, so words inside the topic ("how to save money") stay.
   const isFiller = (word: string) => FILLER.has(word.toLowerCase().replace(/^\.+|\.+$/g, ""));
   let start = 0;
   let end = words.length;
-  while (start < end && isFiller(words[start])) start++;
+  while (start < end && isFiller(words[start])) {
+    // Keep a possible site phrase for the site parser, but still trim a trailing “from”.
+    if (preserveSites && words[start].toLowerCase() === "from" && start + 1 < end && !isFiller(words[start + 1])) break;
+    start++;
+  }
   while (end > start && isFiller(words[end - 1])) end--;
   const rest = words.slice(start, end).join(" ").replace(/^[\s.]+|[\s.]+$/g, "");
   return { from: iso(from), to: iso(to), label, rest };

@@ -1,0 +1,31 @@
+export type SiteQuery = {
+  site: string;
+  rest: string;
+  candidate: string | null;
+  type: "tweet" | "youtube" | null;
+};
+
+function siteName(token: string) {
+  return token.toLowerCase().replace(/^[a-z][a-z\d+.-]*:\/\//i, "")
+    .replace(/^www\./, "").split(/[/:?#]/)[0].replace(/[.,!;)]+$/, "");
+}
+
+function result(query: string, match: RegExpExecArray, value: string, candidate: boolean): SiteQuery {
+  const site = siteName(value);
+  const type = ["x", "twitter", "x.com", "twitter.com"].includes(site) ? "tweet"
+    : ["youtube", "youtube.com", "youtu.be"].includes(site) ? "youtube" : null;
+  const rest = `${query.slice(0, match.index)} ${query.slice(match.index + match[0].length)}`.trim().replace(/\s+/g, " ");
+  return { site, rest, candidate: candidate ? site : null, type };
+}
+
+/** “from” is only a candidate: the caller checks the user's saved sites before removing it. */
+export function parseSiteQuery(query: string): SiteQuery | null {
+  const explicit = /\bsite:([^\s]+)/i.exec(query);
+  if (explicit && /^[a-z\d][a-z\d.-]*$/i.test(siteName(explicit[1]))) {
+    return result(query, explicit, explicit[1], false);
+  }
+  const from = /\bfrom\s+([a-z\d][a-z\d.-]*)(?:[?!,;]+(?=\s|$))?(?=$|\s)/i.exec(query);
+  const domain = /(?:^|(?<=\s))(?:from\s+)?((?:https?:\/\/)?(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+[a-z]{2,}(?::\d+)?(?:[/?#][^\s]*)?[.,!;]?)(?=$|\s)/i.exec(query);
+  if (domain) return result(query, domain, domain[1], false);
+  return from ? result(query, from, from[1], true) : null;
+}

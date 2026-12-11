@@ -36,6 +36,27 @@ Ask uses the same search, with up to eight saved items for its answer.
 A date without a topic shows up to 100 bookmarks, newest first. Adding a topic keeps the usual
 search order, limited to when those bookmarks were saved.
 
+### Find a website, a title, or a favorite
+
+- Try “site:github.com react”, “github.com”, or “react from github”. A “from” name is
+  only treated as a website when it matches one you have saved; “notes on react” stays a topic.
+  YouTube also finds short youtu.be links; X and Twitter find posts on X.
+- A website without a topic shows up to 100 bookmarks, newest first. Combine it with a date,
+  like “github.com last week”. These searches also work in the command palette.
+- In the library, use the **Saved** chips for Today, Yesterday, This week, or This month.
+  While searching, you can also choose Pages, Videos, Posts on X, or Favorites. Tap a chip
+  again to turn it off. A date you type takes priority over a date chip.
+- Title and website matches appear as you type while the fuller search runs. Those early
+  matches stay in the list. When there are few matches, search also tries close spellings
+  and tells you when it adds any; your usual matches keep their order.
+- Use ↑/↓ in the search box to move through results, Enter to open the saved copy, or
+  Cmd/Ctrl+Enter to open the original in a new tab. Escape clears the highlight first;
+  Escape again or the × button clears the search and chips. Ask still uses just your question.
+
+Close-spelling search needs the new `web/drizzle/0009_pg_trgm.sql` migration, which enables
+Postgres's `pg_trgm` extension. Apply it through your usual reviewed deployment process.
+Until then, ordinary and instant search still work; only close-spelling matches are unavailable.
+
 ## Local development
 
 Requirements: Node 20+, pnpm, Docker (for the local Supabase stack).

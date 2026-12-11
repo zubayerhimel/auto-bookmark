@@ -29,12 +29,16 @@ function previewOf(item: Item) {
 /** One saved item: a sheet with its category ribbon hanging from the top edge. */
 export function BookmarkRow({
   item,
+  id,
+  active = false,
   terms,
   showUnread = true,
   selection,
   menu,
 }: {
   item: Item;
+  id?: string;
+  active?: boolean;
   terms?: string[];
   /** Off on the To read list, where every card is unread anyway. */
   showUnread?: boolean;
@@ -54,8 +58,13 @@ export function BookmarkRow({
 
   const card = (
     <li
+      id={id}
+      role={id ? "row" : undefined}
+      aria-selected={id ? active : undefined}
+      aria-label={id ? title : undefined}
+      data-active={active || undefined}
       data-selected={selection?.selected || undefined}
-      className="group relative rounded-2xl border border-rule bg-card transition-[border-color,box-shadow] duration-150 ease-out hover:border-ink/25 data-selected:border-action data-selected:ring-1 data-selected:ring-action data-[state=open]:border-ink/25"
+      className="group relative rounded-2xl border border-rule bg-card transition-[border-color,box-shadow] duration-150 ease-out hover:border-ink/25 data-selected:border-action data-selected:ring-1 data-selected:ring-action data-[state=open]:border-ink/25 data-[active=true]:border-ink/25 data-[active=true]:ring-1 data-[active=true]:ring-ink/15 data-[active=true]:transition-none"
     >
       {/* The ribbon sits a little tucked under the top edge and pulls down on hover. */}
       <span aria-hidden className="pointer-events-none absolute -top-px left-4 h-11 w-2.5 overflow-hidden sm:left-5">
@@ -65,7 +74,7 @@ export function BookmarkRow({
           className="h-full w-full -translate-y-1.5 transition-[translate] duration-200 ease-out group-hover:translate-y-0 motion-reduce:transition-none"
         />
       </span>
-      <div className="flex gap-5 py-4 pr-4 pl-10 sm:pr-4 sm:pl-12">
+      <div role={id ? "gridcell" : undefined} className="flex gap-5 py-4 pr-4 pl-10 sm:pr-4 sm:pl-12">
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-3">
             <p className="category-label truncate text-xs font-semibold" style={{ "--label": busy || filing ? "var(--ink-faint)" : color } as React.CSSProperties}>

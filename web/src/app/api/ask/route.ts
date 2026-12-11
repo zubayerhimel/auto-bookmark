@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   const userId = await getRequestUserId(req);
   if (!userId) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = (await req.json().catch(() => null)) as { question?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { question?: unknown; tz?: unknown } | null;
   const question = typeof body?.question === "string" ? body.question.trim().slice(0, 500) : "";
   if (question.length < 3) return Response.json({ error: "Ask a question about what you've saved." }, { status: 400 });
 
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
 
   let sources;
   try {
-    sources = await findSources(userId, question);
+    sources = await findSources(userId, question, typeof body?.tz === "string" ? body.tz : undefined);
   } catch (err) {
     console.error("[ask] retrieval failed", err);
     return Response.json({ error: "Your library can't be searched right now." }, { status: 500 });

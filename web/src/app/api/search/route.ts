@@ -8,14 +8,15 @@ const loadParams = createLoader({
   q: parseAsString.withDefault(""),
   type: parseAsStringLiteral(BOOKMARK_KINDS),
   category: parseAsString,
+  tz: parseAsString,
 });
 
 export async function GET(req: Request) {
   const userId = await getRequestUserId(req);
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const { q, type, category } = loadParams(req);
+  const { q, type, category, tz } = loadParams(req);
   try {
-    const result = await searchBookmarks(userId, q, { categoryId: category, type });
+    const result = await searchBookmarks(userId, q, { categoryId: category, type, tz });
     return NextResponse.json(result);
   } catch (err) {
     console.error("[search]", err);

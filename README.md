@@ -14,6 +14,28 @@ jump to a category or page, or paste a link to save it.
 with pgvector).
 The Next.js server handles saving, AI processing and search, so there is no other backend.
 
+## Search by when you saved something
+
+Try “yesterday”, “last week”, “what I bookmarked last week”, or “react videos from last week”
+in the library or command palette. Dates work without an AI key and use your browser's time zone.
+Ask uses the same search, with up to eight saved items for its answer.
+
+- “today”, “yesterday”, and “day before yesterday” select one day.
+- “this week/month/year” runs from the start of that week, month, or year through today.
+  Weeks start Monday; “last week” means the previous Monday through Sunday.
+- “last month/year” selects the whole previous month or year.
+- “past week/month” and “past/last 3 days” (also weeks or months, with any positive count)
+  cover a window ending today. “past week” includes today and the six days before it.
+- “2 days/weeks/months ago” selects that one day, Monday–Sunday week, or whole month.
+- “in/during/from March” selects the most recent March, or add a year, like “in March 2025”.
+  “since March” runs from March 1 through today. Month and weekday names alone stay normal search words.
+- “on/last/this Monday” selects the most recent Monday before today, even if today is Monday.
+- “2026-03-05” or “on 2026-03-05” selects that day. “since” includes it;
+  “before” and “after” exclude it.
+
+A date without a topic shows up to 100 bookmarks, newest first. Adding a topic keeps the usual
+search order, limited to when those bookmarks were saved.
+
 ## Local development
 
 Requirements: Node 20+, pnpm, Docker (for the local Supabase stack).

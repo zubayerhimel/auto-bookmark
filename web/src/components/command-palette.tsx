@@ -217,7 +217,8 @@ export function CommandPalette({ categories }: { categories: Cat[] }) {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}&tz=${encodeURIComponent(tz)}`, { signal: controller.signal });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error ?? "Search is unavailable right now.");
         setSearch({ q: trimmed, hits: (json.results as Hit[]).slice(0, 8), error: null });

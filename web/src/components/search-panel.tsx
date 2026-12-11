@@ -23,6 +23,7 @@ type Result = {
   })[];
   understood: {
     searchText: string;
+    when?: string | null;
     type: "web" | "tweet" | "youtube" | null;
     category: string | null;
     savedAfter: string | null;
@@ -38,9 +39,13 @@ function fmtDate(iso: string) {
 }
 
 function describe(u: NonNullable<Result["understood"]>) {
+  if (!u.searchText && u.when) {
+    return `Bookmarks saved ${u.when}${u.category ? ` in ${u.category}` : ""}`;
+  }
   const parts = [`Looking for ${u.type ? TYPE_PLURAL[u.type] : "anything"} about “${u.searchText}”`];
   if (u.category) parts.push(`in ${u.category}`);
-  if (u.savedAfter && u.savedBefore) parts.push(`saved between ${fmtDate(u.savedAfter)} and ${fmtDate(u.savedBefore)}`);
+  if (u.when) parts.push(`saved ${u.when}`);
+  else if (u.savedAfter && u.savedBefore) parts.push(`saved between ${fmtDate(u.savedAfter)} and ${fmtDate(u.savedBefore)}`);
   else if (u.savedAfter) parts.push(`saved after ${fmtDate(u.savedAfter)}`);
   else if (u.savedBefore) parts.push(`saved before ${fmtDate(u.savedBefore)}`);
   return parts.join(" ");
@@ -56,6 +61,7 @@ export function SearchPanel({ children }: { children: React.ReactNode }) {
   const current = answer?.q === trimmed ? answer : null;
   const data = current?.data ?? null;
   const error = current?.error ?? null;
+  const dateOnly = data?.understood?.searchText === "";
   const loading = searching && !current;
   const [asked, setAsked] = useState<string | null>(null);
   const canAsk = trimmed.endsWith("?") || trimmed.split(/\s+/).length >= 3;
@@ -69,7 +75,8 @@ export function SearchPanel({ children }: { children: React.ReactNode }) {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}&tz=${encodeURIComponent(tz)}`, { signal: controller.signal });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error ?? "Search failed.");
         setAnswer({ q: trimmed, data: json, error: null });
@@ -150,8 +157,7 @@ export function SearchPanel({ children }: { children: React.ReactNode }) {
       {!searching ? (
         <>
           <p className="mt-2 px-1 text-sm text-muted-foreground">
-            Find “the video about sourdough starters”, or ask “what did I save about sourdough hydration?” and
-            press Enter for an answer.
+            Try “sourdough videos” or “what I saved last week”. Ask a question and press Enter for an answer.
           </p>
           {children}
         </>
@@ -174,7 +180,9 @@ export function SearchPanel({ children }: { children: React.ReactNode }) {
                   {data.understood ? `${describe(data.understood)}. ` : ""}
                   {data.results.length === 0
                     ? ""
-                    : `${data.results.length} ${data.results.length === 1 ? "match" : "matches"}, closest first.`}
+                    : dateOnly
+                      ? `${data.results.length} ${data.results.length === 1 ? "bookmark" : "bookmarks"}, newest first.`
+                      : `${data.results.length} ${data.results.length === 1 ? "match" : "matches"}, closest first.`}
                   {canAsk && !askedThis && data.results.length > 0 ? (
                     <>
                       {" "}
@@ -194,9 +202,13 @@ export function SearchPanel({ children }: { children: React.ReactNode }) {
                       <EmptyMedia variant="icon">
                         <SearchXIcon />
                       </EmptyMedia>
-                      <EmptyTitle>Nothing matches that yet</EmptyTitle>
+                      <EmptyTitle>
+                        {dateOnly ? `Nothing saved ${data.understood?.when}` : "Nothing matches that yet"}
+                      </EmptyTitle>
                       <EmptyDescription>
-                        Describe it differently: who made it, what it helped you do, or a phrase you remember from it.
+                        {dateOnly
+                          ? "Try a wider window, like “last month”."
+                          : "Describe it differently: who made it, what it helped you do, or a phrase you remember from it."}
                       </EmptyDescription>
                     </EmptyHeader>
                   </Empty>

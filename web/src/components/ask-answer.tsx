@@ -38,7 +38,7 @@ function useAnswer(question: string) {
         const res = await fetch("/api/ask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question }),
+          body: JSON.stringify({ question, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
           signal: controller.signal,
         });
         if (!res.ok || !res.body) {

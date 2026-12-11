@@ -325,13 +325,18 @@ const queryPlanSchema = z.object({
 export type QueryPlan = z.infer<typeof queryPlanSchema>;
 
 /** Turns "that youtube video about rust I saved last month" into filters + a search phrase. */
-export async function planSearch(ai: AiConfig, query: string, categories: string[]): Promise<QueryPlan> {
+export async function planSearch(
+  ai: AiConfig,
+  query: string,
+  categories: string[],
+  today = new Date().toISOString().slice(0, 10),
+): Promise<QueryPlan> {
   const { output } = await generateText({
     model: languageModel(ai),
     output: Output.object({ schema: queryPlanSchema }),
     maxOutputTokens: 500,
     instructions: `You turn a natural-language request for something in a personal bookmark library into search filters.
-Today is ${new Date().toISOString().slice(0, 10)}.
+Today is ${today}.
 - type: "youtube" for videos, "tweet" for posts/tweets/threads on X or Twitter, "web" for articles/pages/blogs, otherwise "any".
 - Only set dates when the user refers to when they saved it ("last week", "in March").
 - Only set category when the user clearly names one of: ${categories.join(", ") || "(none)"}.

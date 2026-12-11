@@ -7,8 +7,8 @@ import { searchBookmarks } from "./search";
 export const MAX_SOURCES = 8;
 
 /** The bookmarks an answer may draw on, best match first. */
-export async function findSources(userId: string, question: string) {
-  const { results } = await searchBookmarks(userId, question);
+export async function findSources(userId: string, question: string, tz?: string) {
+  const { results } = await searchBookmarks(userId, question, { tz });
   const ids = results
     .filter((r) => r.status === "ready")
     .slice(0, MAX_SOURCES)

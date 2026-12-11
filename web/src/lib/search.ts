@@ -4,13 +4,15 @@ import { db, schema } from "@/db";
 import type { BookmarkType } from "@/db/schema";
 import { embeddingSpace, embedText, planSearch, type QueryPlan } from "./ai";
 import { getAiConfig } from "./ai-settings";
+import { parseDateQuery } from "./date-query";
 import { listFields, type BookmarkListItem } from "./bookmarks";
 
 export type SearchResult = {
   results: (BookmarkListItem & { score: number })[];
-  /** Filters the AI read out of the request, shown back to the user. */
+  /** Filters read out of the request, shown back to the user. */
   understood: {
     searchText: string;
+    when?: string | null;
     type: BookmarkType | null;
     category: string | null;
     savedAfter: string | null;
@@ -30,9 +32,35 @@ const SEMANTIC_MAX_DISTANCE = 0.8;
 const PARTIAL_KEYWORD_MAX_DISTANCE = 0.82;
 
 function validDate(value: string | null | undefined) {
-  if (!value) return null;
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? null : d;
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value ? value : null;
+}
+
+function searchTimeZone(value?: string | null) {
+  try {
+    return new Intl.DateTimeFormat("en", { timeZone: value || "UTC" }).resolvedOptions().timeZone;
+  } catch {
+    return "UTC";
+  }
+}
+
+async function loadResults(rows: { id: string; score: number }[]) {
+  const ids = rows.map((r) => r.id);
+  const items = ids.length
+    ? await db
+        .select(listFields)
+        .from(schema.bookmark)
+        .leftJoin(schema.category, eq(schema.category.id, schema.bookmark.categoryId))
+        .where(inArray(schema.bookmark.id, ids))
+    : [];
+  const byId = new Map(items.map((i) => [i.id, i]));
+  return rows
+    .map((r) => {
+      const item = byId.get(r.id);
+      return item ? { ...item, score: Number(r.score) } : null;
+    })
+    .filter((r): r is NonNullable<typeof r> => r !== null);
 }
 
 /**
@@ -43,12 +71,20 @@ function validDate(value: string | null | undefined) {
 export async function searchBookmarks(
   userId: string,
   query: string,
-  opts: { categoryId?: string | null; type?: BookmarkType | null } = {},
+  opts: { categoryId?: string | null; type?: BookmarkType | null; tz?: string | null } = {},
 ): Promise<SearchResult> {
   const q = query.trim().slice(0, 500);
   if (!q) return { results: [], understood: null, terms: [] };
 
-  const [categories, ai] = await Promise.all([
+  const tz = searchTimeZone(opts.tz);
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(new Date());
+  const parsed = parseDateQuery(q, today);
+  const text = parsed ? parsed.rest : q;
+  const dateOnly = parsed !== null && !text;
+
+  const [categories, ai] = dateOnly ? [[], null] as const : await Promise.all([
     db
       .select({ id: schema.category.id, name: schema.category.name })
       .from(schema.category)
@@ -58,28 +94,51 @@ export async function searchBookmarks(
   ]);
 
   let plan: QueryPlan | null = null;
-  if (ai && q.split(/\s+/).length >= 3) {
-    plan = await planSearch(ai, q, categories.map((c) => c.name)).catch((err) => {
+  if (ai && text.split(/\s+/).length >= 3) {
+    plan = await planSearch(ai, text, categories.map((c) => c.name), today).catch((err) => {
       console.error("[search] planning failed", err);
       return null;
     });
   }
 
-  const searchText = plan?.searchText?.trim() || q;
+  const searchText = plan?.searchText?.trim() || text;
   const type = opts.type ?? (plan && plan.type !== "any" ? plan.type : null);
   const planCategory = plan?.category
     ? categories.find((c) => c.name.toLowerCase() === plan.category!.toLowerCase())
     : undefined;
   const categoryId = opts.categoryId ?? planCategory?.id ?? null;
-  const after = validDate(plan?.savedAfter);
-  const before = validDate(plan?.savedBefore);
+  const after = parsed?.from ?? validDate(plan?.savedAfter);
+  const before = parsed?.to ?? validDate(plan?.savedBefore);
+  const understood = plan || parsed
+    ? {
+        searchText,
+        type,
+        category: planCategory?.name ?? null,
+        savedAfter: after,
+        savedBefore: before,
+        when: parsed?.label ?? null,
+      }
+    : null;
 
   const filters: SQL[] = [sql`b.user_id = ${userId}`];
   if (type) filters.push(sql`b.type = ${type}`);
   if (categoryId) filters.push(sql`b.category_id = ${categoryId}`);
-  if (after) filters.push(sql`b.created_at >= ${after}`);
-  if (before) filters.push(sql`b.created_at < ${new Date(before.getTime() + 86_400_000)}`);
+  // created_at is a timestamp without time zone, storing UTC wall time.
+  const savedDate = sql`(b.created_at at time zone 'UTC' at time zone ${tz})::date`;
+  if (after) filters.push(sql`${savedDate} >= ${after}::date`);
+  if (before) filters.push(sql`${savedDate} <= ${before}::date`);
   const where = sql.join(filters, sql` and `);
+
+  if (dateOnly) {
+    const rows = await db.execute<{ id: string; score: number }>(sql`
+      select b.id, 1 as score
+      from ${schema.bookmark} b
+      where ${where}
+      order by b.created_at desc
+      limit 100
+    `);
+    return { results: await loadResults(rows), understood, terms: [] };
+  }
 
   const space = ai ? embeddingSpace(ai) : null;
   const embedding =
@@ -138,35 +197,13 @@ export async function searchBookmarks(
     limit 30
   `);
 
-  const ids = rows.map((r) => r.id);
-  const items = ids.length
-    ? await db
-        .select(listFields)
-        .from(schema.bookmark)
-        .leftJoin(schema.category, eq(schema.category.id, schema.bookmark.categoryId))
-        .where(inArray(schema.bookmark.id, ids))
-    : [];
-  const byId = new Map(items.map((i) => [i.id, i]));
-  const results = rows
-    .map((r) => {
-      const item = byId.get(r.id);
-      return item ? { ...item, score: Number(r.score) } : null;
-    })
-    .filter((r): r is NonNullable<typeof r> => r !== null);
+  const results = await loadResults(rows);
 
   const terms = [...new Set(searchText.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'+#.-]{2,}/gu) ?? [])];
 
   return {
     results,
-    understood: plan
-      ? {
-          searchText,
-          type,
-          category: planCategory?.name ?? null,
-          savedAfter: after ? plan.savedAfter : null,
-          savedBefore: before ? plan.savedBefore : null,
-        }
-      : null,
+    understood,
     terms,
   };
 }

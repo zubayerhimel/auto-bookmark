@@ -5,10 +5,13 @@ import { parseSearchQuery } from "./search-query";
 
 const TODAY = "2026-12-11";
 
-test("explicit sites and bare domains remove only the site phrase", () => {
+test("explicit sites are taken as given", () => {
+  assert.deepEqual(parseSiteQuery("site:github.com react"), { site: "github.com", rest: "react", candidate: null, type: null });
+  assert.deepEqual(parseSiteQuery("react site:github"), { site: "github", rest: "react", candidate: null, type: null });
+});
+
+test("bare domains remove only the site phrase but still need a saved bookmark from that site", () => {
   const cases = [
-    ["site:github.com react", "github.com", "react"],
-    ["react site:github", "github", "react"],
     ["github.com", "github.com", ""],
     ["news.ycombinator.com/item?id=1", "news.ycombinator.com", ""],
     ["www.nytimes.com/…", "nytimes.com", ""],
@@ -19,8 +22,9 @@ test("explicit sites and bare domains remove only the site phrase", () => {
     ["quotes from einstein github.com", "github.com", "quotes from einstein"],
   ];
   for (const [query, site, rest] of cases) {
-    assert.deepEqual(parseSiteQuery(query), { site, rest, candidate: null, type: null }, query);
+    assert.deepEqual(parseSiteQuery(query), { site, rest, candidate: site, type: null }, query);
   }
+  assert.equal(parseSiteQuery("next.js routing")?.candidate, "next.js");
 });
 
 test("from a word needs the caller to confirm a saved site", () => {

@@ -18,7 +18,10 @@ function result(query: string, match: RegExpExecArray, value: string, candidate:
   return { site, rest, candidate: candidate ? site : null, type };
 }
 
-/** “from” is only a candidate: the caller checks the user's saved sites before removing it. */
+/**
+ * Only `site:` is taken as given. “from github” and bare names like “github.com” are candidates:
+ * the caller checks the user's saved sites first, so topics like “next.js” stay normal search words.
+ */
 export function parseSiteQuery(query: string): SiteQuery | null {
   const explicit = /\bsite:([^\s]+)/i.exec(query);
   if (explicit && /^[a-z\d][a-z\d.-]*$/i.test(siteName(explicit[1]))) {
@@ -26,6 +29,6 @@ export function parseSiteQuery(query: string): SiteQuery | null {
   }
   const from = /\bfrom\s+([a-z\d][a-z\d.-]*)(?:[?!,;]+(?=\s|$))?(?=$|\s)/i.exec(query);
   const domain = /(?:^|(?<=\s))(?:from\s+)?((?:https?:\/\/)?(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+[a-z]{2,}(?::\d+)?(?:[/?#][^\s]*)?[.,!;]?)(?=$|\s)/i.exec(query);
-  if (domain) return result(query, domain, domain[1], false);
+  if (domain) return result(query, domain, domain[1], true);
   return from ? result(query, from, from[1], true) : null;
 }

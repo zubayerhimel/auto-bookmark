@@ -80,7 +80,7 @@ const urlHost = sql`lower(substring(b.url from '^[a-zA-Z][a-zA-Z0-9+.-]*://(?:ww
 
 function siteFilter(site: SiteQuery): SQL {
   if (site.type) return sql`b.type = ${site.type}`;
-  if (site.site.includes(".") && !site.candidate) {
+  if (site.site.includes(".")) {
     return sql`(${urlHost} = ${site.site} or right(${urlHost}, length(${site.site}) + 1) = '.' || ${site.site})`;
   }
   return sql`(${site.site} = any(string_to_array(${urlHost}, '.')) or lower(b.site_name) = ${site.site})`;

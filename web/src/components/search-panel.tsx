@@ -323,11 +323,17 @@ export function SearchPanel({ children }: { children: React.ReactNode }) {
                         <SearchXIcon />
                       </EmptyMedia>
                       <EmptyTitle>
-                        {listOnly ? "No bookmarks found" : "Nothing matches that yet"}
+                        {listOnly
+                          ? data.understood?.when && !data.understood.site && !data.understood.type && !data.understood.favorites
+                            ? `Nothing saved ${data.understood.when}`
+                            : "No bookmarks found"
+                          : "Nothing matches that yet"}
                       </EmptyTitle>
                       <EmptyDescription>
                         {listOnly
-                          ? "Try another website or change the filters."
+                          ? data.understood?.when && !data.understood.site && !data.understood.type && !data.understood.favorites
+                            ? "Try a wider window, like “last month”."
+                            : "Try another website or change the filters."
                           : "Describe it differently: who made it, what it helped you do, or a phrase you remember from it."}
                       </EmptyDescription>
                     </EmptyHeader>

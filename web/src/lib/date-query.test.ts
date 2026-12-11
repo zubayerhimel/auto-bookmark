@@ -61,6 +61,7 @@ test("month and weekday names require a qualifier and select the most recent occ
 test("topical words survive while searches without a date phrase stay untouched", () => {
   assert.equal(parseDateQuery("react videos from last week", TODAY)!.rest, "react videos");
   assert.equal(parseDateQuery("what I saved about rust async yesterday?", TODAY)!.rest, "rust async");
+  assert.equal(parseDateQuery("how to save money from last week", TODAY)!.rest, "how to save money");
   for (const query of ["march madness", "monday motivation", "rust async", "week", "month", "todayish", "last weekend"]) {
     assert.equal(parseDateQuery(query, TODAY), null, query);
   }

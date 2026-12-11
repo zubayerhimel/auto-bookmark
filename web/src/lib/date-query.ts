@@ -133,12 +133,17 @@ export function parseDateQuery(query: string, today: string): DateQuery | null {
     }
   }
 
-  const rest = `${query.slice(0, match.index)} ${query.slice(match.index + match[0].length)}`
+  const words = `${query.slice(0, match.index)} ${query.slice(match.index + match[0].length)}`
     .replace(/[?!,;:]/g, " ")
     .trim()
     .split(/\s+/)
-    .filter((word) => !FILLER.has(word.toLowerCase()))
-    .join(" ")
-    .replace(/^[\s.]+|[\s.]+$/g, "");
+    .filter(Boolean);
+  // Only trim filler at the edges, so words inside the topic ("how to save money") stay.
+  const isFiller = (word: string) => FILLER.has(word.toLowerCase().replace(/^\.+|\.+$/g, ""));
+  let start = 0;
+  let end = words.length;
+  while (start < end && isFiller(words[start])) start++;
+  while (end > start && isFiller(words[end - 1])) end--;
+  const rest = words.slice(start, end).join(" ").replace(/^[\s.]+|[\s.]+$/g, "");
   return { from: iso(from), to: iso(to), label, rest };
 }
